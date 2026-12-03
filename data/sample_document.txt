@@ -1,0 +1,19 @@
+Responsible AI: A Short Guide
+
+Artificial intelligence (AI) is the field of computer science that builds systems able to perform tasks that normally require human intelligence, such as understanding language, recognizing images, and making decisions.
+
+Machine learning is a branch of AI in which models learn patterns from data instead of following hand-written rules. A model is trained on a training dataset and then evaluated on a separate test dataset to measure how well it generalizes.
+
+Large language models (LLMs) are neural networks trained on very large collections of text. They are based on the transformer architecture, which was introduced by Google researchers in 2017 in the paper "Attention Is All You Need".
+
+Hugging Face is a company and open-source community that hosts more than one million machine learning models on the Hugging Face Hub. Developers can download these models and run them with the transformers library.
+
+Bias in AI happens when a model produces unfair results for certain groups of people. Bias usually comes from the training data, for example when some groups are under-represented. Developers can reduce bias by auditing datasets, testing models on diverse examples, and documenting known limitations in a model card.
+
+A model card is a short document that describes how a model was trained, what it should and should not be used for, and how it performs on different groups.
+
+Hallucination is when a generative model produces text that sounds correct but is false. Extractive models reduce this risk because they can only return text that already exists in the source document.
+
+Privacy is another key concern. Users should not paste personal or confidential information into AI tools unless they know how the data will be stored and used. Running a model locally keeps the data on the user's own computer.
+
+Human oversight means that a person reviews important AI outputs before they are used. AI should support human decisions, not replace them, especially in areas such as health care, hiring, and education.

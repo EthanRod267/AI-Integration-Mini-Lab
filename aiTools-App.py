@@ -1,48 +1,54 @@
+"""Single-question Streamlit front-end for the document Q&A model.
+
+To run:
+    streamlit run aiTools-App.py
+"""
+
 import streamlit as st
-from mellea import start_session
-from mellea.stdlib.sampling import RejectionSamplingStrategy
 
-# To run streamlit:
-#  streamlit run name_of_file.py
-#  or
-#  python -m streamlit run name_of_file.py
+from aiTools import (
+    DEFAULT_THRESHOLD,
+    MODEL_NAME,
+    answer_question,
+    format_reply,
+    load_qa_model,
+    load_sample_document,
+)
 
-@st.cache_resource
-def get_session():
+
+@st.cache_resource(show_spinner="Downloading / loading the model (first run only)...")
+def get_model():
     # Created once and reused across reruns so the model isn't reloaded each click
-    return start_session()
+    return load_qa_model()
 
 
-st.set_page_config(page_title="Dr. Reis's Office Hours")
-st.title("Dr. Reis's Office Hours")
-st.caption("Local LLM via Ollama · granite4.1:3b · no API key")
+st.set_page_config(page_title="Ask the Document", page_icon="🔎")
+st.title("🔎 Ask the Document")
+st.caption(f"Hugging Face model: `{MODEL_NAME}` · runs locally · no API key")
 
-task = st.text_area(
-    "What should the model do?",
-    "Write a two-sentence email inviting students to office hours.",
-    height=100,
+uploaded = st.file_uploader("Upload a .txt file (optional)", type=["txt"])
+default_text = (
+    uploaded.read().decode("utf-8", errors="ignore") if uploaded else load_sample_document()
 )
+context = st.text_area("Document", default_text, height=250)
 
-requirement = st.text_input(
-    "Requirement (optional) — a rule the output must satisfy",
-    "Mention the room number INV1 455",
+question = st.text_input("Your question", "Who introduced the transformer architecture?")
+threshold = st.slider("Minimum confidence to show an answer", 0.0, 1.0, DEFAULT_THRESHOLD, 0.05)
+
+if st.button("Ask", type="primary"):
+    if not context.strip() or not question.strip():
+        st.warning("Please provide both a document and a question.")
+    else:
+        qa = get_model()
+        with st.spinner("Searching the document..."):  # HCI principle - show that work is happening
+            res = answer_question(qa, question, context, threshold)
+
+        st.subheader("Answer")
+        st.markdown(format_reply(res))
+        if res["answer"] is not None:
+            st.progress(res["score"], text="Model confidence")
+
+st.info(
+    "This model **extracts** answers from the document; it does not invent new text. "
+    "Always check the quoted evidence."
 )
-
-retries = st.slider("Max retries if the requirement fails", 1, 5, 3)
-
-if st.button("Generate", type="primary"):
-    m = get_session()
-    reqs = [requirement] if requirement.strip() else []
-
-    with st.spinner("Thinking..."): # Hci principle - let the user know something is happening
-        result = m.instruct(
-            task,
-            requirements=reqs,
-            strategy=RejectionSamplingStrategy(loop_budget=retries),
-        )
-
-    st.subheader("Output")
-    st.write(str(result))
-
-    if reqs:
-        st.success(f"Passed requirement: “{requirement}”")
